@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="FRAME — персональный рандомайзер фильмов и сериалов">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>FRAME — твой выбор на вечер</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#222530;--line:#303340;--muted:#a0a3b1;--text:#f3f3f6;--accent:#c4a7ff;--green:#a8dfc1}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29243a 0,transparent 48%),var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button{font:inherit;cursor:pointer} .wrap{max-width:900px;margin:auto;padding:22px 18px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 28px}
+    .logo{font-size:27px;letter-spacing:.19em;font-weight:850}.sublogo{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:2px}
+    .pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+    h1{font-size:clamp(28px,6vw,43px);line-height:1.06;letter-spacing:-.04em;margin:0 0 10px}
+    .lead{color:var(--muted);margin:0 0 22px;max-width:570px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+    .primary,.secondary,.tab,.smallbtn{border:0;border-radius:13px;padding:12px 16px;font-weight:700}
+    .primary{background:var(--accent);color:#191321;box-shadow:0 7px 24px #a77eff26}
+    .secondary,.smallbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+    .primary:active,.secondary:active,.smallbtn:active{transform:scale(.98)}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card{background:linear-gradient(160deg,#20232d,#171920);border:1px solid var(--line);border-radius:20px;padding:18px;min-height:310px;display:flex;flex-direction:column}
+    .kind{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:800}
+    .card h2{font-size:23px;line-height:1.12;margin:12px 0 8px;letter-spacing:-.025em}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:13px}
+    .desc{font-size:14px;color:#d6d6df;margin:0 0 14px}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;margin-bottom:14px}
+    .tag{font-size:11px;color:#d4c9ed;background:#30283d;border:1px solid #443756;border-radius:99px;padding:5px 8px}
+    .why{font-size:12px;color:var(--green);padding:10px 11px;background:#1a2925;border-radius:11px;margin-bottom:13px}
+    .cardbuttons{display:flex;gap:7px;flex-wrap:wrap}
+    .smallbtn{font-size:12px;padding:9px 10px;border-radius:10px}
+    .smallbtn.active{border-color:var(--green);color:var(--green)}
+    .empty{border:1px dashed var(--line);border-radius:16px;padding:25px;color:var(--muted);text-align:center}
+    .section{margin-top:34px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .sectionhead h3{font-size:17px;margin:0}.tabs{display:flex;gap:7px;flex-wrap:wrap}
+    .tab{font-size:12px;padding:8px 11px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+    .tab.selected{background:var(--panel2);color:var(--text);border-color:#5a536b}
+    .list{display:grid;gap:8px}.item{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .item strong{display:block;font-size:14px}.item span{font-size:12px;color:var(--muted)}
+    .remove{border:0;background:transparent;color:var(--muted);font-size:18px;padding:5px}
+    .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:22px}
+    .hidden{display:none!important}
+    @media(max-width:650px){.cards{grid-template-columns:1fr}.card{min-height:0}.wrap{padding:18px 14px 38px}.card h2{font-size:25px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">FRAME</div><div class="sublogo">YOUR PERSONAL WATCH PICKER</div></div>
+    <div class="pill">версия 1.0</div>
+  </header>
+
+  <main>
+    <h1>Что посмотрим<br>сегодня?</h1>
+    <p class="lead">Два варианта, подобранных под твой вкус: один фильм и один сериал. Без бесконечного листания.</p>
+    <div class="actions">
+      <button class="primary" id="roll">✦ Подобрать пару</button>
+      <button class="secondary" id="reroll">Обновить варианты</button>
+    </div>
+    <div class="cards" id="cards">
+      <div class="empty">Нажми «Подобрать пару» — FRAME выберет фильм и сериал.</div>
+      <div class="empty">Подборка учитывает твои предпочтения и историю.</div>
+    </div>
+
+    <section class="section">
+      <div class="sectionhead"><h3>Моя коллекция</h3></div>
+      <div class="tabs" id="tabs">
+        <button class="tab selected" data-filter="all">Всё</button>
+        <button class="tab" data-filter="watched">Посмотрел</button>
+        <button class="tab" data-filter="liked">Понравилось</button>
+        <button class="tab" data-filter="disliked">Не понравилось</button>
+        <button class="tab" data-filter="saved">Избранное</button>
+      </div>
+      <div class="list" id="collection" style="margin-top:12px"><div class="empty">Здесь появятся произведения, которые ты отметишь.</div></div>
+    </section>
+
+    <section class="section">
+      <div class="sectionhead"><h3>Последние подборки</h3><button class="smallbtn" id="clearHistory">Очистить</button></div>
+      <div class="list" id="history"><div class="empty">История появится после первого подбора.</div></div>
+    </section>
+    <p class="note">FRAME — персональная подборка, а не каталог стриминговых сервисов. Наличие русской озвучки и возрастные ограничения проверяй на платформе, где собираешься смотреть. Некоторые произведения содержат тяжёлые темы.</p>
+  </main>
+</div>
+
+<script>
+const catalog = [
+ {id:"m1",type:"film",title:"Пленницы",year:2013,meta:"Фильм · 2 ч 33 мин",genres:["Криминал","Триллер","Детектив"],desc:"После исчезновения двух девочек расследование заходит в тупик. Один из родителей начинает собственный поиск ответов, и границы допустимого постепенно размываются.",why:"Моральные дилеммы, напряжённое расследование и неоднозначные решения персонажей."},
+ {id:"m2",type:"film",title:"Остров проклятых",year:2010,meta:"Фильм · 2 ч 18 мин",genres:["Психологический триллер","Детектив","Мистика"],desc:"Федеральный маршал прибывает в клинику на изолированном острове, чтобы расследовать исчезновение пациентки. Чем дальше он продвигается, тем меньше всё сходится.",why:"Загадка, ненадёжное восприятие и поворот, меняющий взгляд на историю."},
+ {id:"m3",type:"film",title:"Исходный код",year:2011,meta:"Фильм · 1 ч 33 мин",genres:["Фантастика","Триллер","Детектив"],desc:"Мужчина снова и снова оказывается в последних минутах чужой поездки, пытаясь выяснить, что произошло и как это остановить.",why:"Компактная загадка, ограниченное время и постепенное раскрытие правил истории."},
+ {id:"m4",type:"film",title:"Ночной беглец",year:2015,meta:"Фильм · 1 ч 54 мин",genres:["Криминал","Боевик","Драма"],desc:"Наёмник пытается защитить сына и разобраться с последствиями собственной жизни в криминальном мире.",why:"Неоднозначный герой, прошлые ошибки и отношения, проверяемые опасностью."},
+ {id:"m5",type:"film",title:"Платформа",year:2019,meta:"Фильм · 1 ч 34 мин",genres:["Антиутопия","Триллер","Драма"],desc:"В вертикальной тюрьме заключённые получают еду с общей платформы. Устройство системы быстро превращается в проверку человеческой природы.",why:"Мрачный мир, социальный эксперимент и моральные вопросы без простых ответов."},
+ {id:"m6",type:"film",title:"Дитя человеческое",year:2006,meta:"Фильм · 1 ч 49 мин",genres:["Антиутопия","Фантастика","Триллер"],desc:"В мире, где человечество столкнулось с глобальным бесплодием, уставший от жизни мужчина неожиданно становится участником опасной миссии.",why:"Правдоподобный кризисный мир, выживание и сильная человеческая линия."},
+ {id:"m7",type:"film",title:"Исчезнувшая",year:2014,meta:"Фильм · 2 ч 29 мин",genres:["Детектив","Психологический триллер"],desc:"Исчезновение женщины превращает семейную историю в публичное расследование, где каждый факт вызывает новые вопросы.",why:"Манипуляции, ненадёжные версии событий и интеллектуальное противостояние."},
+ {id:"m8",type:"film",title:"Ветреная река",year:2017,meta:"Фильм · 1 ч 47 мин",genres:["Криминал","Детектив","Драма"],desc:"Следователь и местный проводник расследуют смерть девушки в суровой и изолированной местности.",why:"Сдержанная атмосфера, расследование и последствия травмирующих событий."},
+ {id:"m9",type:"film",title:"Сквозь снег",year:2013,meta:"Фильм · 2 ч 06 мин",genres:["Постапокалипсис","Фантастика","Триллер"],desc:"После климатической катастрофы остатки человечества живут в поезде, где социальное устройство становится всё более жестоким.",why:"Замкнутый мир, борьба за выживание и конфликт вокруг устройства общества."},
+ {id:"m10",type:"film",title:"Помни",year:2000,meta:"Фильм · 1 ч 53 мин",genres:["Психологический триллер","Детектив"],desc:"Мужчина с нарушенной кратковременной памятью пытается восстановить события и найти виновного в трагедии своей семьи.",why:"Нелинейный рассказ, загадка и необходимость внимательно собирать детали."},
+ {id:"s1",type:"series",title:"Мистер Робот",year:2015,meta:"Сериал · 4 сезона",genres:["Психологический триллер","Криминал","Драма"],desc:"Замкнутый специалист по кибербезопасности оказывается втянут в масштабный план против влиятельной корпорации. Его восприятие происходящего не всегда надёжно.",why:"Стратегии, психологическая глубина, манипуляции и сильная трансформация героя."},
+ {id:"s2",type:"series",title:"Тьма",year:2017,meta:"Сериал · 3 сезона",genres:["Мистика","Детектив","Фантастика"],desc:"Исчезновение ребёнка в небольшом немецком городе раскрывает тайны нескольких семей и странные связи между поколениями.",why:"Сложная конструкция загадки, мрачная атмосфера и последствия решений."},
+ {id:"s3",type:"series",title:"Охотник за разумом",year:2017,meta:"Сериал · 2 сезона",genres:["Криминал","Психология","Детектив"],desc:"В конце 1970-х агенты ФБР пытаются систематизировать понимание поведения серийных преступников, разговаривая с заключёнными.",why:"Криминальная психология и интеллектуальные диалоги вместо обычного экшена."},
+ {id:"s4",type:"series",title:"Фарго",year:2014,meta:"Сериал · антология",genres:["Криминал","Чёрная драма","Триллер"],desc:"Разные истории о преступлениях, случайностях и людях, чьи решения постепенно затягивают их всё глубже.",why:"Моральная неоднозначность, сильные антагонисты и непредсказуемые последствия."},
+ {id:"s5",type:"series",title:"Разделение",year:2022,meta:"Сериал · 2 сезона",genres:["Научная фантастика","Триллер","Детектив"],desc:"Сотрудники компании разделили рабочие и личные воспоминания. Постепенно они начинают сомневаться в самой природе своей работы.",why:"Медленно раскрывающаяся тайна, необычный мир и психологическое напряжение."},
+ {id:"s6",type:"series",title:"Чернобыль",year:2019,meta:"Мини-сериал · 1 сезон",genres:["Историческая драма","Триллер"],desc:"История аварии на атомной станции и людей, пытающихся установить масштаб катастрофы и справиться с её последствиями.",why:"Тяжёлая, реалистичная история о выборе, ответственности и системных ошибках."},
+ {id:"s7",type:"series",title:"Одни из нас",year:2023,meta:"Сериал · 1 сезон",genres:["Постапокалипсис","Драма","Выживание"],desc:"В мире после эпидемии двое путешественников пытаются пересечь опасную территорию и постепенно выстраивают доверие.",why:"Постапокалиптический мир, эмоциональная связь героев и цена выживания."},
+ {id:"s8",type:"series",title:"Укрытие",year:2023,meta:"Сериал · 2 сезона",genres:["Постапокалипсис","Мистика","Детектив"],desc:"Жители огромного подземного убежища живут по строгим правилам. Одна инженерка начинает искать правду о внешнем мире.",why:"Закрытая система, тайны прошлого и расследование устройства мира."},
+ {id:"s9",type:"series",title:"Острые козырьки",year:2013,meta:"Сериал · 6 сезонов",genres:["Криминал","Драма","Исторический"],desc:"После Первой мировой войны глава криминальной семьи расширяет влияние, сталкиваясь с соперниками и последствиями собственных решений.",why:"Стратегическое противостояние, амбиции и постепенное изменение героя."},
+ {id:"s10",type:"series",title:"Чёрное зеркало",year:2011,meta:"Антология · 7 сезонов",genres:["Антиутопия","Психологическая фантастика"],desc:"Самостоятельные истории о технологиях, обществе и человеческих слабостях в близком или альтернативном будущем.",why:"Необычные идеи, моральные дилеммы и истории, которые остаются в голове."}
+];
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let statuses=load("frame-statuses",{});
+let history=load("frame-history",[]);
+let current=[];
+let activeFilter="all";
+function save(){localStorage.setItem("frame-statuses",JSON.stringify(statuses));localStorage.setItem("frame-history",JSON.stringify(history))}
+function pick(type,exclude=[]){
+ let pool=catalog.filter(x=>x.type===type&&!exclude.includes(x.id)&&statuses[x.id]!=="watched");
+ if(!pool.length) pool=catalog.filter(x=>x.type===type&&!exclude.includes(x.id));
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function roll(){
+ const f=pick("film"),s=pick("series");
+ if(!f||!s)return;
+ current=[f.id,s.id];
+ history.unshift({ids:current.slice(),at:new Date().toLocaleDateString("ru-RU")});
+ history=history.slice(0,12);save();renderCards();renderHistory();
+}
+function renderCards(){
+ const root=$("#cards");
+ root.innerHTML=current.map(id=>{
+  const x=catalog.find(a=>a.id===id);const st=statuses[id]||"";
+  return `<article class="card"><div class="kind">${x.type==="film"?"Фильм":"Сериал"} · ${x.year}</div><h2>${x.title}</h2><div class="meta">${x.meta}</div><p class="desc">${x.desc}</p><div class="tags">${x.genres.map(g=>`<span class="tag">${g}</span>`).join("")}</div><div class="why">Почему тебе может подойти: ${x.why}</div><div class="cardbuttons"><button class="smallbtn ${st==="watched"?"active":""}" data-id="${id}" data-status="watched">Посмотрел</button><button class="smallbtn ${st==="liked"?"active":""}" data-id="${id}" data-status="liked">Понравилось</button><button class="smallbtn ${st==="disliked"?"active":""}" data-id="${id}" data-status="disliked">Не понравилось</button><button class="smallbtn ${st==="saved"?"active":""}" data-id="${id}" data-status="saved">☆ В избранное</button></div></article>`;
+ }).join("");
+ root.querySelectorAll("[data-status]").forEach(b=>b.addEventListener("click",()=>{
+  const id=b.dataset.id, status=b.dataset.status;
+  statuses[id]=statuses[id]===status?"":status;save();renderCards();renderCollection();
+ }));
+}
+function renderCollection(){
+ const root=$("#collection");
+ const entries=catalog.filter(x=>{
+  const st=statuses[x.id]||"";
+  if(activeFilter==="all")return !!st;
+  return st===activeFilter;
+ });
+ root.innerHTML=entries.length?entries.map(x=>`<div class="item"><div><strong>${x.title}</strong><span>${x.type==="film"?"Фильм":"Сериал"} · ${x.year} · ${label(statuses[x.id])}</span></div><button class="remove" title="Убрать отметку" data-remove="${x.id}">×</button></div>`).join(""):`<div class="empty">Пока здесь пусто.</div>`;
+ root.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{delete statuses[b.dataset.remove];save();renderCollection();renderCards()}));
+}
+function label(s){return ({watched:"Посмотрел",liked:"Понравилось",disliked:"Не понравилось",saved:"Избранное"})[s]||""}
+function renderHistory(){
+ const root=$("#history");
+ root.innerHTML=history.length?history.map(h=>`<div class="item"><div><strong>${h.ids.map(id=>catalog.find(x=>x.id===id)?.title).filter(Boolean).join(" + ")}</strong><span>${h.at}</span></div></div>`).join(""):`<div class="empty">История появится после первого подбора.</div>`;
+}
+$("#roll").addEventListener("click",roll);$("#reroll").addEventListener("click",roll);
+$("#tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;$("#tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));renderCollection()}));
+$("#clearHistory").addEventListener("click",()=>{history=[];save();renderHistory()});
+renderCollection();renderHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
