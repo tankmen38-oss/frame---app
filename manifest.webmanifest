@@ -1,17 +1,9 @@
 {
   "name": "FRAME — твой выбор на вечер",
   "short_name": "FRAME",
-  "description": "Персональный рандомайзер фильмов и сериалов",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#101116",
   "theme_color": "#111318",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
